@@ -4,6 +4,15 @@ A single-seat PALA heavy fighter for **Nuclear Option 0.35**, inspired by the Mi
 
 [Download the public beta](https://github.com/XBarni999/KR-44-Revenant/releases/tag/v0.1.11-beta.1)
 
+## Blender renders
+
+![Front three-quarter render of the KR-44 Revenant showing its canards and intake](docs/screenshots/kr44-studio-front.jpg)
+
+![Rear three-quarter render of the KR-44 Revenant showing its delta wings and twin exhausts](docs/screenshots/kr44-studio-rear.jpg)
+
+*Studio renders of the KR-44 model with the beta paint maps.*
+
+
 ## In-game screenshots
 
 **Exterior on the flight line**
