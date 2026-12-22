@@ -4,6 +4,19 @@ A single-seat PALA heavy fighter for **Nuclear Option 0.35**, inspired by the Mi
 
 [Download the public beta](https://github.com/XBarni999/KR-44-Revenant/releases/tag/v0.1.11-beta.1)
 
+## In-game screenshots
+
+**Exterior on the flight line**
+
+![KR-44 Revenant on the flight line in Nuclear Option](docs/screenshots/kr44-flight-line.png)
+
+**Cockpit and tactical display**
+
+![KR-44 Revenant cockpit with its HUD and tactical display active](docs/screenshots/kr44-cockpit.png)
+
+*Captured during development before the beta paint update.*
+
+
 ## What you can fly
 
 - A separate aircraft built on the KR-67 flight systems, with its own exterior, cockpit, PALA markings and aircraft selection silhouette
