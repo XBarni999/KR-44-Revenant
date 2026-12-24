@@ -11,7 +11,7 @@ using Mirage;
 using Object=UnityEngine.Object;
 
 namespace Pala144 {
-[BepInPlugin("phantasm.kr44.revenant","KR-44 Revenant","1.1.0")]
+[BepInPlugin("phantasm.kr44.revenant","KR-44 Revenant","1.2.0")]
 [BepInDependency("com.nikkorap.blueprinter",BepInDependency.DependencyFlags.SoftDependency)]
 public sealed class Revenant:BaseUnityPlugin {
  const string Id="PALA_KR44_Revenant";
@@ -32,7 +32,7 @@ public sealed class Revenant:BaseUnityPlugin {
   h.Patch(method,postfix:new HarmonyMethod(typeof(Revenant),nameof(Register)){priority=Priority.Last});
   h.Patch(AccessTools.Method(typeof(Hangar),"Awake"),postfix:new HarmonyMethod(typeof(Revenant),nameof(Extend)));
   h.Patch(AccessTools.Method(typeof(StatusDisplay),"Initialize"),postfix:new HarmonyMethod(typeof(Plan),nameof(Plan.Status)));
-  Log.LogInfo("1.1 | Blueprinter registration ready");
+  Log.LogInfo("1.2 | Blueprinter registration ready");
  }
  static void Extend(Hangar __instance){
   if(!variant||!__instance)return;
@@ -43,6 +43,7 @@ public sealed class Revenant:BaseUnityPlugin {
  static void Register(Encyclopedia __0){
   if(!__0||__0.aircraft==null||Encyclopedia.Lookup.ContainsKey(Id))return;
   GameObject holder=null;
+  WeaponMount cannon=null;
   AircraftDefinition d=null;
   AircraftParameters ap=null;
   try{
@@ -70,7 +71,9 @@ public sealed class Revenant:BaseUnityPlugin {
    var fans=go.GetComponentsInChildren<Turbojet>(true);
    if(fans.Length!=2)throw new Exception("Expected twin Ifrit engines");
    foreach(var fan in fans)fan.maxThrust+=176500f-fan.GetMaxThrust();
-   Stations.Install(a,ap,allowed);
+   ReinforceFuselage(go);
+   cannon=InstallCannon(__0,a);
+   Stations.Install(a,ap,allowed,cannon);
    Interceptor.Configure(a,d,ap);
    Paint.Register(ap);
    string mounts=Stations.Audit(a,allowed);
@@ -83,10 +86,54 @@ public sealed class Revenant:BaseUnityPlugin {
    Log.LogInfo($"REGISTERED {d.unitName} index={net.LookupIndex}, stations={mounts}, parts={parts.Sum(x=>x.mass)}, engines={fans.Length} x {fans[0].GetMaxThrust()} N");
   }catch(Exception ex){
    if(d){__0.aircraft.Remove(d);__0.IndexLookup.Remove(d);if(Encyclopedia.Lookup.TryGetValue(Id,out var x)&&x==d)Encyclopedia.Lookup.Remove(Id);Object.Destroy(d);}
+   if(cannon){
+    __0.weaponMounts.Remove(cannon);
+    __0.IndexLookup.Remove(cannon);
+    Encyclopedia.WeaponLookup.Remove(cannon.jsonKey);
+    Object.Destroy(cannon.info);
+    Object.Destroy(cannon);
+   }
    if(ap)Object.Destroy(ap);if(holder)Object.Destroy(holder);
    Log.LogError(ex);return;
   }
   foreach(var hangar in Resources.FindObjectsOfTypeAll<Hangar>())Extend(hangar);
+ }
+ static void ReinforceFuselage(GameObject body){
+  var field=AccessTools.Field(typeof(UnitPart),"armorProperties");
+  foreach(var part in body.GetComponentsInChildren<UnitPart>(true)){
+   if(part.name!="fuselage_F" && part.name!="fuselage_R" && part.name!="cockpit" && part.name!="tail")continue;
+   var armor=(ArmorProperties)field.GetValue(part);
+   if(armor==null)continue;
+   field.SetValue(part,new ArmorProperties{
+    pierceArmor=armor.pierceArmor,blastArmor=armor.blastArmor,fireArmor=armor.fireArmor,
+    pierceTolerance=armor.pierceTolerance*1.12f,blastTolerance=armor.blastTolerance*1.30f,
+    fireTolerance=armor.fireTolerance,overpressureLimit=armor.overpressureLimit
+   });
+  }
+ }
+ internal const string CannonKey="pala_kr44_gun_30mm";
+ static WeaponMount InstallCannon(Encyclopedia encyclopedia,Aircraft aircraft){
+  var slot=aircraft.GetComponentInChildren<WeaponManager>(true).hardpointSets[0];
+  var internalMount=slot.weaponOptions.First(w=>w && w.name=="gun_27mm_internal");
+  var gunPod=encyclopedia.weaponMounts.FirstOrDefault(w=>w && w.info && w.name=="gun_30mm_rotary_pod");
+  var mount=Object.Instantiate(internalMount);
+  var info=Object.Instantiate(internalMount.info);
+  info.name=CannonKey+"_info";
+  info.weaponName="30 mm GSh-30-1";
+  info.shortName="GUN 30MM";
+  info.description="Internal single-barrel 30 mm cannon for the KR-44.";
+  info.pierceDamage=gunPod?gunPod.info.pierceDamage:internalMount.info.pierceDamage*1.15f;
+  info.blastDamage=gunPod?gunPod.info.blastDamage:internalMount.info.blastDamage*1.15f;
+  Log.LogInfo("KR44 30 mm ammunition source: "+(gunPod?gunPod.name:"KR44 local profile"));
+  mount.name=mount.jsonKey=CannonKey;
+  mount.mountName=info.weaponName+" ("+mount.ammo+" rounds)";
+  mount.description=info.description;
+  mount.info=info;
+  ((INetworkDefinition)mount).LookupIndex=encyclopedia.IndexLookup.Count;
+  Encyclopedia.WeaponLookup.Add(CannonKey,mount);
+  encyclopedia.IndexLookup.Add(mount);
+  encyclopedia.weaponMounts.Add(mount);
+  return mount;
  }
  void Update(){
   if(tested||!variant||SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)return;
@@ -167,6 +214,11 @@ public sealed class KR44View:MonoBehaviour {
  void OnDisable(){rig?.Dispose();rig=null;}
 }
 }
+
+
+
+
+
 
 
 

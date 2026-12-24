@@ -13,6 +13,7 @@ namespace Pala144
         readonly Aircraft ac;
         readonly Damage damage;
         readonly Paint paint;
+        readonly PanelLight backlight;
         readonly bool preview;
         readonly GameObject root;
         readonly Dictionary<Renderer,bool> wheelEffectEnabled=new Dictionary<Renderer,bool>();
@@ -22,6 +23,7 @@ namespace Pala144
         readonly Renderer display,source;
         readonly List<Exhaust> engines=new List<Exhaust>();
         readonly List<(Renderer mount,MeshRenderer skin,int group,int side)> pylons=new List<(Renderer,MeshRenderer,int,int)>();
+        float nextDamageFxCheck;
         readonly List<StoreVisual> stores=new List<StoreVisual>(6);
         static Material fallback;
         readonly List<(Transform light,Vector3 point)> lamps=new List<(Transform,Vector3)>();
@@ -75,22 +77,15 @@ namespace Pala144
         }
 
         static void DoorPose(Transform panel,int side,float t,bool nose){
-            float latch=Ease(0,1,t);
-            var hinge=nose?new Vector3(side*.337f,-2.352f,-2.645f):
-                           new Vector3(side*1.49f,-1.538f,-8.965f);
-            var origin=nose?new Vector3(side*.34f,-2.378f,-2.645f):
-                            new Vector3(side*1.55f,-1.758f,-8.965f);
-            var seat=nose?new Vector3(side*.335f,-2.411f,hinge.z):
-                          new Vector3(side*1.635f,-1.917f,hinge.z);
-            panel.localRotation=Quaternion.AngleAxis(-side*(nose?101.8f:125f)*latch,Vector3.forward);
-            panel.localScale=nose?new Vector3(1,Mathf.Lerp(1,.815f,latch),1):Vector3.one;
-            panel.localPosition=Vector3.Lerp(hinge,seat,latch)-
-                panel.localRotation*Vector3.Scale(hinge-origin,panel.localScale);
+            // Panel coordinates are relative to the outer lip of the closed opening.
+            float opening=1-Ease(0,1,t);
+            panel.localRotation=Quaternion.AngleAxis(side*(nose?97f:76f)*opening,Vector3.forward);
         }
         sealed class Leg{
             public Transform strut,donorWheel,wheel,driver;
             public Renderer[] visuals,stockFx;
             public bool? hidden;
+            public float compression;
             public Vector3 pos;
             public int side;
         }
@@ -145,6 +140,7 @@ namespace Pala144
                 stick=J("Stick");throttle=J("Throttle");fullPower=throttle.localPosition;canopy=J("Canopy");
                 display=J("tacScreen").GetComponentInChildren<Renderer>(true);
                 if(fallback)display.sharedMaterial=fallback;
+                if(!test && !preview)backlight=new PanelLight(a,J("Deck"),log);
                 inside=new[]{J("Deck"),J("Seat"),stick,throttle,canopy,J("tacScreen")};
                 foreach(var t in root.GetComponentsInChildren<Transform>(true))t.gameObject.layer=outerLayer;
                 for(int i=0;i<3;i++){
@@ -243,7 +239,7 @@ namespace Pala144
                         }
                 }
             }
-            foreach(var sf in surfaces)if(Mathf.Abs(sf.door.localEulerAngles.z)<1)throw new Exception("Door latch");
+            foreach(var sf in surfaces)if(Quaternion.Angle(sf.door.localRotation,Quaternion.identity)>.01f || Quaternion.Angle(sf.noseDoor.localRotation,Quaternion.identity)>.01f)throw new Exception("Door latch");
             foreach(var leg in legs)foreach(var r in leg.visuals)if(!r.forceRenderingOff)throw new Exception("Mock gear test failed");
             Pose(0,0,0,0,0,0);
             log.LogInfo("PREFLIGHT PASS | inactive rig, screen material, controls + gear cycle. Awaiting local KR-44.");
@@ -258,8 +254,24 @@ namespace Pala144
             foreach(var p in pylons)if(p.skin)p.skin.enabled=p.mount&&p.mount.enabled&&p.mount.gameObject.activeInHierarchy&&
                 (!flight||damage==null||damage.Supports(p.group,p.side));
             AlignLights();
-            if(!preview)foreach(var fx in engines)fx.Tick();
+                        if(!preview){
+                for(int i=0;i<engines.Count;i++)engines[i].Tick(damage==null||damage.HasEngine(i));
+                // A stock damage emitter can remain on a donor part beyond a custom visual split.
+                // Keep its damage simulation and already detached particles active.
+                if(damage!=null && damage.HasHullSplit && ac.spawnedEffects!=null && Time.time>=nextDamageFxCheck){
+                    nextDamageFxCheck=Time.time+.12f;
+                    foreach(var effect in ac.spawnedEffects){
+                        if(!effect || !effect.transform.parent)continue;
+                        var owner=effect.GetComponentInParent<UnitPart>();
+                        if(!owner || owner.IsDetached() || !damage.HullCutAt(owner.transform.position))continue;
+                        foreach(var renderer in effect.GetComponentsInChildren<ParticleSystemRenderer>(true))
+                            renderer.forceRenderingOff=true;
+                        foreach(var light in effect.GetComponentsInChildren<Light>(true))light.enabled=false;
+                    }
+                }
+            }
             bool cockpit=!preview && GameManager.IsLocalAircraft(ac) && CameraStateManager.cameraMode==CameraMode.cockpit;
+            backlight?.Sync(cockpit);
             if(wasCockpit!=cockpit){
                 foreach(var t in inside){
                     int layer=cockpit?innerLayer:outerLayer;
@@ -276,17 +288,17 @@ namespace Pala144
             UpdateBay();
             var input=ac.GetInputs();
             if(input==null)return;
-            bool deployed=ac.gearState==LandingGear.GearState.LockedExtended||
-                (ac.gearState!=LandingGear.GearState.LockedRetracted&&ac.gearDeployed);
-            if(down!=deployed){down=deployed;if(GameManager.IsLocalAircraft(ac))log.LogInfo("LOCAL gear "+ac.gearState);}
-            bool moving=ac.gearState==LandingGear.GearState.Extending||ac.gearState==LandingGear.GearState.Retracting;
-            for(int i=0;i<3;i++){
-                var leg=legs[i];
-                float target=deployed?0:1;
-                if(moving&&leg.driver)target=Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(0,leg.driver.localEulerAngles.x))/(i==0?92:100));
-                travel[i]=travel[i]<0?target:Mathf.MoveTowards(travel[i],target,Time.deltaTime*.52f);
+            var state=ac.gearState;
+            bool deployed=state==LandingGear.GearState.Extending || state==LandingGear.GearState.LockedExtended ||
+                (state!=LandingGear.GearState.Retracting && state!=LandingGear.GearState.LockedRetracted && ac.gearDeployed);
+            if(down!=deployed){
+                down=deployed;
+                if(GameManager.IsLocalAircraft(ac))log.LogInfo("LOCAL gear "+state);
             }
-            float fold=travel[0];
+            float foldTarget=deployed?0f:1f;
+            float step=Mathf.Min(Time.deltaTime,.05f)/2.75f;
+            float fold=travel[0]<0?foldTarget:Mathf.MoveTowards(travel[0],foldTarget,step);
+            for(int i=0;i<travel.Length;i++)travel[i]=fold;
             previousPower=Mathf.MoveTowards(previousPower,Mathf.Clamp01(input.throttle),Time.deltaTime*2.1f);
             Pose(input.pitch,input.roll,input.yaw,previousPower,fold,hinge?Mathf.Clamp01(-Mathf.DeltaAngle(0,hinge.localEulerAngles.x)/5):0);
         }
@@ -327,13 +339,14 @@ namespace Pala144
                 leg.strut.localScale=Vector3.one;
                 leg.strut.localPosition=leg.pos+new Vector3(leg.side*.33f*tuck,(nose?.39f:.51f)*tuck,0);
                 if(leg.donorWheel){
-                    leg.wheel.localRotation=leg.donorWheel.localRotation;
+                    leg.wheel.localRotation=Quaternion.RotateTowards(leg.wheel.localRotation, f<.06f ? leg.donorWheel.localRotation : leg.wheel.localRotation,Time.deltaTime*720f);
                     float offset=0;
-                    if(f<.01f && root.transform.parent && !preview){
+                    if(f<.2f && root.transform.parent && !preview){
                         float y=root.transform.InverseTransformPoint(leg.donorWheel.position).y;
                         offset=Mathf.Clamp(y-(nose?.32f:.427f)/scale+3.728f,-.25f,.25f);
                     }
-                    leg.strut.localPosition+=Vector3.up*offset;
+                    leg.compression=Mathf.MoveTowards(leg.compression,offset*(1-Ease(0,.2f,f)),Time.deltaTime*1.2f);
+                    leg.strut.localPosition+=Vector3.up*leg.compression;
                 }
             }
         }
@@ -350,6 +363,9 @@ namespace Pala144
         }
     }
 }
+
+
+
 
 
 

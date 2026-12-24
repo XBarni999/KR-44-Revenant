@@ -44,7 +44,7 @@ namespace Pala144 {
         }
         static bool Trim(string name,bool dark,out Color c){
             switch(name){
-                case "144 Pearl grey":case "144 Fillet enamel":case "144 R8 pylon satin":
+                case "144 Breakwater • fairing":case "144 Pearl grey":case "144 Fillet enamel":case "144 R8 pylon satin":
                     c=dark?new Color(.14f,.17f,.21f):new Color(.30f,.46f,.51f);return true;
                 case "144 Ice blue":case "144 Duct • enamel":
                     c=dark?new Color(.15f,.17f,.20f):new Color(.50f,.63f,.69f);return true;

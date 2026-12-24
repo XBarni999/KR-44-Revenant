@@ -19,6 +19,9 @@ internal sealed class Damage {
     readonly bool[] gearOk={true,true,true};
     readonly Vector3 impact;
     public bool HasGear(int index)=>gearOk[index];
+    public bool HasEngine(int index)=>!sides[index].ejected;
+    public bool HasHullSplit=>fractureAt>0;
+    public bool HullCutAt(Vector3 position)=>fractureAt>0 && root.InverseTransformPoint(position).z < -fractureAt;
     bool live;
     float fractureAt;
     Transform section;
@@ -231,10 +234,9 @@ internal sealed class Damage {
         }
         float split=0;
         if(!test){
-            if(fore.detached||fore.loss>.93f&&centre.loss>.42f)split=3.55f;
-            else if(centre.detached||centre.loss>=.86f||roots==2||
-                centre.loss>.55f&&(mounts>0||aft.loss>.54f||fore.loss>.57f))split=7.35f;
-            else if(aft.detached||aft.loss>=.86f||mounts==2)split=10.45f;
+            if(fore.detached && (centre.detached || centre.loss>=.98f))split=3.55f;
+            else if(centre.detached || centre.loss>=.98f && roots==2)split=7.35f;
+            else if(aft.detached)split=10.45f;
         }
         if(split>0&&fractureAt>0)split=Mathf.Min(split,fractureAt);
         bool tearing=split>0&&split!=fractureAt&&live;
@@ -274,6 +276,7 @@ internal sealed class Damage {
         Cut(groups["InnerBody"],0,0,split);
         ReleaseSection();
         Show(groups["Probe"],!nose.detached,true);
+        Show(groups["Cannon"],!fore.detached && !nose.detached && split!=3.55f);
         bool bodyOpen=test||breakup||frontLoss>=.025f||body>=.025f||nose.loss>=.025f;
         foreach(var s in sides){
             s.wing.Read();s.tip.Read();s.fin.Read();s.end.Read();
@@ -285,7 +288,7 @@ internal sealed class Damage {
                 s.loss=condition?.GetValue(s.engine) is float c?1-c:0;
             }
             float loss=Mathf.Max(s.loss,s.pod.loss);
-            bool missing=breakup||s.mount.detached||aft.detached||s.pod.detached||s.mount.loss>=.99f;
+            bool missing=split>0 && split<=7.35f || s.mount.detached;
             if(missing&&!s.ejected&&live)DropEngine(s);
             s.ejected=missing;
             bool broken=test||missing||s.failed||loss>.65f;
@@ -300,7 +303,7 @@ internal sealed class Damage {
             bodyOpen|=open;
             s.fire.enabled=burn&&!missing;
             if(s.fire.enabled)s.fire.intensity=2+4*Mathf.PerlinNoise(Time.time*19,s.id=="L"?7:43);
-            bool rootGone=breakup||s.inner.detached;
+            bool rootGone=split>0 && split<=7.35f || s.inner.detached;
             s.bay.Read();
             int leg=s.id=="L"?1:2;
             gearOk[leg]=!rootGone&&!s.bay.detached&&s.bay.loss<.99f&&!centre.detached;
@@ -328,7 +331,7 @@ internal sealed class Damage {
             Cut(p[19],Hole(canardLoss,1.16f));
             Show(p[18],split!=3.55f,true);Show(p[19],split!=3.55f,true);Show(p[20],split!=3.55f&&(test||canardLoss>=.025f));
         }
-        bool intactBay=!breakup&&!centre.detached&&centre.loss<.84f;
+        bool intactBay=(split==0||split>7.35f)&&!centre.detached;
         bayIntact=intactBay;
         Show(groups["BayWell"],intactBay);
         Show(groups["BayL"],intactBay,true);
@@ -346,5 +349,12 @@ internal sealed class Damage {
     }
 }
 }
+
+
+
+
+
+
+
 
 

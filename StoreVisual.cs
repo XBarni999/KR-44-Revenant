@@ -33,7 +33,8 @@ namespace Pala144 {
             saved.Clear();hidden=false;rack=null;
         }
         public void Tick(Damage damage){
-            if(damage.Supports(group,side)){
+                        if(!hp.transform){if(hidden)Restore();return;}
+            if(damage.Supports(group,side)&&!damage.HullCutAt(hp.transform.position)){
                 if(hidden)Restore();
                 return;
             }
@@ -59,3 +60,4 @@ namespace Pala144 {
         }
     }
 }
+

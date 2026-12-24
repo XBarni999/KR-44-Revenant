@@ -51,7 +51,7 @@ internal static class Interceptor {
         var choices=new List<StandardLoadout>();
         void Preset(string name,float fuel,string bay,string inner,string outer){
             var mounts=new List<Loadout.Mount>();
-            string[] keys={"gun_27mm_internal",bay,inner,outer};
+            string[] keys={sets[0].weaponOptions.FirstOrDefault(w=>w)?.jsonKey,bay,inner,outer};
             for(int i=0;i<keys.Length;i++){
                 string key=keys[i];
                 if(key==null){
@@ -104,3 +104,4 @@ internal static class Interceptor {
     }
 }
 }
+

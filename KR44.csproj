@@ -5,8 +5,8 @@
     <NoStdLib>true</NoStdLib>
     <LangVersion>latest</LangVersion>
     <AssemblyName>Phantasm.KR44</AssemblyName>
-    <Version>1.1.0</Version>
-    <GameDir Condition="'$(GameDir)'==''">C:\...\Nuclear Option</GameDir>
+    <Version>1.2.0</Version>
+    <GameDir Condition="'$(GameDir)'==''">F:\Games\Nuclear Option</GameDir>
     <Managed>$(GameDir)\NuclearOption_Data\Managed</Managed>
   </PropertyGroup>
   <ItemGroup>
@@ -19,11 +19,13 @@
     <Reference Include="UnityEngine.UI"><HintPath>$(Managed)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.UIModule"><HintPath>$(Managed)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.Addressables"><HintPath>$(Managed)\Unity.Addressables.dll</HintPath><Private>false</Private></Reference>
-    <EmbeddedResource Include="..\Liveries\Concepts-01\Breakwater\Maps\Color.*.png" LogicalName="KR44.Breakwater.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="..\Liveries\Concepts-01\Nocturne\Maps\Color.*.png" LogicalName="KR44.Nocturne.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Breakwater\Color.*.png" LogicalName="KR44.Breakwater.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Nocturne\Color.*.png" LogicalName="KR44.Nocturne.%(Filename)%(Extension)" />
     <EmbeddedResource Include="damage-outline.bin" LogicalName="KR44.DamageOutline" />
     <EmbeddedResource Include="plan.raw" LogicalName="KR44.Plan" />
     <EmbeddedResource Include="kr44plume" LogicalName="PALA.Plume" />
+    <EmbeddedResource Include="Enamel.png" LogicalName="KR44.Enamel" />
+    <EmbeddedResource Include="Legends.png" LogicalName="KR44.Legends" />
     <EmbeddedResource Include="Bay.pack" LogicalName="PALA.Visuals" />
     <Reference Include="BepInEx"><HintPath>$(GameDir)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Assembly-CSharp"><HintPath>$(Managed)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
@@ -40,6 +42,9 @@
     <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>$(Managed)\UnityEngine.ParticleSystemModule.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 </Project>
+
+
+
 
 
 

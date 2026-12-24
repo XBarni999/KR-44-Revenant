@@ -31,6 +31,20 @@ namespace Pala144
             return t;
         }
 
+        readonly Texture2D enamel=PanelTexture("Enamel");
+        readonly Texture2D lettering=PanelTexture("Legends");
+        static Texture2D PanelTexture(string name){
+            using(var stream=typeof(Model).Assembly.GetManifestResourceStream("KR44."+name))
+            using(var data=new MemoryStream()){
+                stream.CopyTo(data);
+                var image=new Texture2D(2,2,TextureFormat.RGBA32,true,false);
+                if(!ImageConversion.LoadImage(image,data.ToArray(),true))throw new InvalidDataException(name);
+                image.name=name;
+                image.wrapMode=TextureWrapMode.Clamp;
+                image.anisoLevel=4;
+                return image;
+            }
+        }
         public Model()
         {
             lit=Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Universal Render Pipeline/Simple Lit") ?? Shader.Find("Standard");
@@ -73,13 +87,6 @@ namespace Pala144
                         for(int a=0;a<v;a++)uv[a].x-=6;
                     }
                     var ix=new int[j];Buffer.BlockCopy(r.ReadBytes(j*4),0,ix,0,j*4);
-                    // R9 grouped the main door ribs with the nose hinges. Rebase before batching.
-                    if(g.StartsWith("NoseDoor")&&v>0&&verts[0].z+org.z< -6f){
-                        g="Door"+g[g.Length-1];
-                        var pivot=new Vector3(g=="DoorL"?-1.55f:1.55f,1.97f-3.728f,-3.2f-5.765f);
-                        for(int a=0;a<v;a++)verts[a]+=org-pivot;
-                        org=pivot;
-                    }
                     var mesh=new Mesh{name="144 "+g+" "+n,indexFormat=v>=65535?IndexFormat.UInt32:IndexFormat.UInt16};
                     mesh.vertices=verts;mesh.normals=normals;mesh.uv=uv;mesh.triangles=ix;
                     mesh.RecalculateBounds();
@@ -159,6 +166,17 @@ namespace Pala144
                 m.SetTexture("_BumpMap",maps[a+1]);m.SetFloat("_BumpScale",tile==0?.56f:tile==1006?.64f:.46f);
                 m.EnableKeyword("_NORMALMAP");
             }
+            string baseMap=m.HasProperty("_BaseMap")?"_BaseMap":"_MainTex";
+            if(name=="KR44 Stencil"){
+                m.SetTexture(baseMap,lettering);
+                m.SetFloat("_Cutoff",.34f);
+                if(m.HasProperty("_AlphaClip"))m.SetFloat("_AlphaClip",1);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.SetOverrideTag("RenderType","TransparentCutout");
+                m.renderQueue=2450;
+            }
+            if(name=="KR44 / Phosphate"||name=="KR44 / Anodized"||name=="KR44 / Guard"||name=="KR44 / Bakelite")
+                m.SetTexture(baseMap,enamel);
             return m;
         }
         public string Report => $"{Triangles} triangles, {Batches} meshes, {maps.Length} textures, shader={lit.name}";

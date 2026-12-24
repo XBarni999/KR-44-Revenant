@@ -11,7 +11,7 @@ namespace Pala144 {
   static Vector3 Deck(float x,float z,float longitudinal) =>
     new Vector3(0,1.097f,6.298f)+.884f*new Vector3(x,z-3.728f,-longitudinal-5.765f);
 
-  internal static void Install(Aircraft a, AircraftParameters ap, HashSet<string>[] vanilla){
+  internal static void Install(Aircraft a, AircraftParameters ap, HashSet<string>[] vanilla, WeaponMount gun){
     var wm=a.GetComponentInChildren<WeaponManager>(true);
     var old=wm.hardpointSets;
     if(old.Length<7 || old[4].hardpoints.Count!=2 || old[5].hardpoints.Count!=2)
@@ -23,6 +23,21 @@ namespace Pala144 {
           hardpoints=hp.ToList(),weaponOptions=entries,dimensions=old[i].dimensions,massLimit=old[i].massLimit};
     }
     var cannon=Slot("Internal Cannon",0,old[0].hardpoints);
+    if(gun){
+       cannon.weaponOptions.RemoveAll(w=>w);
+       cannon.weaponOptions.Add(gun);
+       foreach(var hp in cannon.hardpoints)
+           foreach(var weapon in hp.BuiltInWeapons??Array.Empty<Weapon>()){
+               if(!(weapon is Gun barrel))continue;
+               barrel.info=gun.info;
+               var muzzles=HarmonyLib.AccessTools.Field(typeof(Gun),"muzzles").GetValue(barrel) as Transform[];
+               if(muzzles==null)continue;
+               foreach(var muzzle in muzzles){
+                   if(!muzzle||!muzzle.IsChildOf(a.transform))continue;
+                   muzzle.position=a.transform.TransformPoint(Deck(.9375f,3.254f,-6.62f));
+               }
+           }
+    }
     var center=Slot("Ventral Bay",1,old[1].hardpoints.Concat(old[2].hardpoints));
     var inner=Slot("Inboard Pair",4,old[4].hardpoints);
     var outer=Slot("Outboard Pair",5,old[5].hardpoints);
@@ -50,7 +65,7 @@ namespace Pala144 {
       var w=orig[i].WeaponMount;
       return w&&set.weaponOptions.Contains(w)?new Loadout.Mount(w):Loadout.Mount.Empty;
     }
-    ap.DefaultPlayerLoadout=new Loadout(new List<Loadout.Mount>{Default(0,cannon),Default(1,center),Loadout.Mount.Empty,Loadout.Mount.Empty});
+    ap.DefaultPlayerLoadout=new Loadout(new List<Loadout.Mount>{gun?new Loadout.Mount(gun):Default(0,cannon),Default(1,center),Loadout.Mount.Empty,Loadout.Mount.Empty});
     ap.DebugSync();
 
   }
@@ -64,7 +79,7 @@ namespace Pala144 {
     var result=new List<string>();
     for(int i=0;i<wm.hardpointSets.Length;i++){
       var s=wm.hardpointSets[i];
-      s.weaponOptions.RemoveAll(w=>w&&!vanilla[map[i]].Contains(w.name)&&!Interceptor.IsAryx(i,w));
+      s.weaponOptions.RemoveAll(w=>w&&!vanilla[map[i]].Contains(w.name)&&!Interceptor.IsAryx(i,w)&&!(i==0&&w.jsonKey==Revenant.CannonKey));
       int aryx=s.weaponOptions.Count(w=>w&&Interceptor.IsAryx(i,w));
       result.Add(s.name+" x"+s.hardpoints.Count+" ["+s.weaponOptions.Count(w=>w)+", Aryx="+aryx+"]");
     }
@@ -93,3 +108,8 @@ namespace Pala144 {
   }
  }
 }
+
+
+
+
+

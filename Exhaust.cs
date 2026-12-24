@@ -229,7 +229,8 @@ internal sealed class Exhaust:IDisposable {
             Bright(hot,emission);
         }
     }
-    public void Tick(){
+        public void Tick(bool attached){
+        if(!attached){heat=blueFade=0;Update(0,0);return;}
         float ab=nozzle&&nozzle.GetMaxThrust()>0?Mathf.Clamp01(nozzle.GetTotalThrust()/nozzle.GetMaxThrust()):0;
         float dry=engine?Mathf.Clamp01(engine.GetThrustRatio()):nozzle?Mathf.Clamp01(nozzle.thrustRatio):0;
         // Gas clears faster than the visible flame-holder glow.
@@ -247,6 +248,7 @@ internal sealed class Exhaust:IDisposable {
     }
 }
 }
+
 
 
 
