@@ -48,4 +48,4 @@ Structural breakup is a visual layer over the game's native damage model. The la
 
 Please [open an issue](https://github.com/XBarni999/KR-44-Revenant/issues) with a screenshot, mission, loadout, reproduction steps and relevant lines from BepInEx/LogOutput.log.
 
-Community aircraft mod by Phantasm. AI tools assisted with modeling, materials and code.
+Community aircraft mod by Phantasm. AI tools assisted with materials and code.
