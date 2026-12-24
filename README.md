@@ -2,23 +2,15 @@
 
 A single-seat PALA heavy fighter for **Nuclear Option 0.35**, inspired by the MiG 1.44 demonstrator. The Revenant pairs a broad delta wing and forward canards with twin afterburning engines. Carry missiles in the ventral bay and use the four wing stations for additional stores.
 
-[Download KR-44 Revenant v1.2.0](https://github.com/XBarni999/KR-44-Revenant/releases/tag/v1.2.0)
+[Download KR-44 Revenant v1.2.1](https://github.com/XBarni999/KR-44-Revenant/releases/tag/v1.2.1)
 
-## Version 1.2.0 · Blender renders
+## Version 1.2.1 · Blender renders
 
-![KR-44 in PALA Original](docs/screenshots/KR44-Surface.png)
-
-**Blue-grey instrument panel and side consoles**
-
-![Day cockpit](docs/screenshots/Service-Day.png)
-
-**Navigation lights on**
-
-![Night cockpit](docs/screenshots/Service-Night.png)
-
-**30 mm cannon fairing**
-
-![Cannon](docs/screenshots/KR44-Cannon.png)
+![KR-44 in PALA Original](docs/screenshots/v1.2.1-KR44-Surface.png)
+![Wing panels and finish](docs/screenshots/v1.2.1-KR44-Skin.png)
+![Cockpit overview](docs/screenshots/v1.2.1-Service-Day.png)
+![Twin throttle quadrant](docs/screenshots/v1.2.1-Quadrant.png)
+![Starboard console](docs/screenshots/v1.2.1-Starboard.png)
 
 ## Earlier studio views
 
@@ -53,7 +45,7 @@ A single-seat PALA heavy fighter for **Nuclear Option 0.35**, inspired by the Mi
 ## Installation
 
 1. Use Nuclear Option 0.35 with BepInEx 5.4.23.6 and Blueprinter 2.2.2. For extra weapon options, install Aryx Weaponry Expansion separately.
-2. Close the game and extract [KR44-Revenant-v1.2.0.zip](https://github.com/XBarni999/KR-44-Revenant/releases/download/v1.2.0/KR44-Revenant-v1.2.0.zip) into the game folder alongside NuclearOption.exe. Replace the previous copy of `BepInEx/plugins/Phantasm.KR44/Phantasm.KR44.dll` if upgrading.
+2. Close the game and extract [KR44-Revenant-v1.2.1.zip](https://github.com/XBarni999/KR-44-Revenant/releases/download/v1.2.1/KR44-Revenant-v1.2.1.zip) into the game folder alongside NuclearOption.exe. Replace the previous copy of `BepInEx/plugins/Phantasm.KR44/Phantasm.KR44.dll` if upgrading.
 3. Start a single-player Free Flight mission at a base that offers the KR-67. Select **KR-44 Revenant**. Missions with a fixed aircraft roster may require a roster update.
 
 ## Flight and compatibility
@@ -65,4 +57,3 @@ Structural breakup is a visual layer over the game's native damage model. The la
 Please [open an issue](https://github.com/XBarni999/KR-44-Revenant/issues) with a screenshot, mission, loadout, reproduction steps and relevant lines from BepInEx/LogOutput.log.
 
 Community aircraft mod by Phantasm. AI tools assisted with modeling, materials and code.
-

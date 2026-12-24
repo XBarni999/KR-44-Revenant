@@ -221,9 +221,9 @@ namespace Pala144
             damage.Tick();
             if(!joints["RearCoverL"].gameObject.activeSelf||joints["InnerEngineL"].gameObject.activeSelf)throw new Exception("Damage restoration failed");
             log.LogInfo("DAMAGE PASS | exposed and restored R8");
-            Vector3 low=throttle.localPosition;
+            Quaternion low=throttle.localRotation;
             Pose(.5f,-.45f,.3f,1f,.6f,.7f);
-            if(Mathf.Abs(Vector3.Distance(low,throttle.localPosition)-.135f)>.0001f)
+            if(Mathf.Abs(Quaternion.Angle(low,throttle.localRotation)-50f)>.01f)
                 throw new Exception("Throttle travel");
             if(Quaternion.Angle(stick.localRotation,Quaternion.identity)<1)throw new Exception("Stick travel");
             if(legs[0].wheel==null||!legs[1].strut.gameObject.activeSelf)throw new Exception("Gear hierarchy");
@@ -305,7 +305,8 @@ namespace Pala144
 
         void Pose(float pitch,float roll,float yaw,float power,float fold,float open){
             stick.localRotation=Quaternion.Euler(pitch*13,0,-roll*14);
-            throttle.localPosition=fullPower+Vector3.forward*((power-1)*.135f);
+            throttle.localPosition=fullPower;
+            throttle.localRotation=Quaternion.AngleAxis(50f*power-25f,Vector3.right);
             canopy.localRotation=Quaternion.Euler(-31*open,0,0);
             bool flight=travel[0]>=0&&!preview;
             foreach(var s in surfaces){

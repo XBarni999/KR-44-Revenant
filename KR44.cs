@@ -11,7 +11,7 @@ using Mirage;
 using Object=UnityEngine.Object;
 
 namespace Pala144 {
-[BepInPlugin("phantasm.kr44.revenant","KR-44 Revenant","1.2.0")]
+[BepInPlugin("phantasm.kr44.revenant","KR-44 Revenant","1.2.1")]
 [BepInDependency("com.nikkorap.blueprinter",BepInDependency.DependencyFlags.SoftDependency)]
 public sealed class Revenant:BaseUnityPlugin {
  const string Id="PALA_KR44_Revenant";

@@ -64,7 +64,7 @@ namespace Pala144
                     tex.name="PALA "+j;
                     tex.wrapMode=(j==12||j==13)?TextureWrapMode.Repeat:TextureWrapMode.Clamp;
                     tex.filterMode=FilterMode.Trilinear;
-                    tex.anisoLevel=4;
+                    tex.anisoLevel=4; if(j==2||j==4||j==8){tex.anisoLevel=8;tex.mipMapBias=-.28f;}
                     maps[j]=tex;
                 }
                 Stock=new HashSet<string>(Text(r).Split('|'));
@@ -182,7 +182,3 @@ namespace Pala144
         public string Report => $"{Triangles} triangles, {Batches} meshes, {maps.Length} textures, shader={lit.name}";
     }
 }
-
-
-
-

@@ -5,7 +5,7 @@
     <NoStdLib>true</NoStdLib>
     <LangVersion>latest</LangVersion>
     <AssemblyName>Phantasm.KR44</AssemblyName>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <GameDir Condition="'$(GameDir)'==''">F:\Games\Nuclear Option</GameDir>
     <Managed>$(GameDir)\NuclearOption_Data\Managed</Managed>
   </PropertyGroup>

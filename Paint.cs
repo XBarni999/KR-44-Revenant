@@ -62,7 +62,7 @@ namespace Pala144 {
                     if(!ImageConversion.LoadImage(tex,reader.ReadBytes((int)stream.Length),true)){
                         UnityEngine.Object.Destroy(tex);throw new InvalidDataException(key);
                     }
-                    tex.name=key;tex.wrapMode=TextureWrapMode.Clamp;tex.filterMode=FilterMode.Trilinear;tex.anisoLevel=4;
+                    tex.name=key;tex.wrapMode=TextureWrapMode.Clamp;tex.filterMode=FilterMode.Trilinear;tex.anisoLevel=4; if(tile==1002||tile==1003||tile==1005){tex.anisoLevel=8;tex.mipMapBias=-.28f;}
                     return tex;
                 }
             }
